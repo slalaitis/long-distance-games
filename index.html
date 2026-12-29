@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long distance games</title>
+<meta property="og:title" content="Long distance games">
+<meta property="og:description" content="Seven mini games for two phones. Play your turn and send the code.">
+<meta name="claude:search" content="Seven mini games for two people on separate phones, in English or Greek. Players take turns and pass short codes in their chat: a quiz, draw and guess, secret word, two truths and a lie, this or that, four in a row and question cards. Styled like airmail stamps and letters.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap">
+<style>
+/* airmail: a column of stamps (games) and letters (codes) */
+:root{--paper:#e9f0f8;--sheet:#fff;--ink:#14233d;--mut:#53637d;--red:#c42f3a;--blue:#1d5bb8;--on:#fff;--line:#c3d1e3;--ok:#1d7a4f;--mid:#9a6500;--no:#66738a;
+--disp:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;--body:Commissioner,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0e1626;--sheet:#18233b;--ink:#e9eef7;--mut:#a3b3cc;--red:#ff7880;--blue:#7ab0ff;--on:#0b1220;--line:#2e3e5d;--ok:#55c993;--mid:#e3ab3a;--no:#8391aa;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0e1626;--sheet:#18233b;--ink:#e9eef7;--mut:#a3b3cc;--red:#ff7880;--blue:#7ab0ff;--on:#0b1220;--line:#2e3e5d;--ok:#55c993;--mid:#e3ab3a;--no:#8391aa;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--body)}
+main{max-width:480px;margin:0 auto;padding:14px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--disp);font-weight:800;margin:0;line-height:1;text-wrap:balance}
+h1{font-size:46px}h2{font-size:32px}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+button{font:600 16px var(--body);color:var(--ink);background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;min-height:46px;cursor:pointer}
+button.go{background:var(--blue);border-color:var(--blue);color:var(--on)}
+button[disabled]{cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea{font:400 16px var(--body);width:100%;color:var(--ink);background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mut)}
+.bar{display:flex;justify-content:space-between;gap:8px}
+.bar button{min-height:38px;padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.col{display:flex;flex-direction:column;gap:8px}
+.stamps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stamp{background:var(--sheet);border:5px dotted var(--paper);border-radius:0;padding:5px;text-align:left;color:var(--ink);display:flex}
+.stamp span{flex:1;border:1.5px solid var(--c);padding:10px;display:flex;flex-direction:column;gap:6px}
+.stamp svg{width:40px;height:40px;stroke:var(--c);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.stamp b{font:800 23px/1 var(--disp)}
+.stamp small{font-weight:400;font-size:13px;color:var(--mut);line-height:1.3}
+.stamp:last-child:nth-child(odd){grid-column:1/-1}
+.letter{background:var(--sheet);border-radius:6px;padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
+.letter::before{content:"";height:9px;margin:0 -14px 4px;border-radius:5px 5px 0 0;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,transparent 10px 16px,var(--blue) 16px 26px,transparent 26px 32px)}
+.letter textarea{height:74px;font:13px/1.4 ui-monospace,monospace;word-break:break-all}
+.route{width:100%;height:auto;display:block}
+.route text{fill:var(--mut);font:600 12px var(--body)}
+.opt{text-align:left;font-weight:400}
+.opt.on{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.opt.good{border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--ok)}
+.opt.bad{border-color:var(--red);box-shadow:inset 0 0 0 3px var(--red)}
+canvas{width:100%;aspect-ratio:1;background:#fff;border:1.5px solid var(--line);border-radius:8px;display:block}
+canvas.pad{touch-action:none}
+.sw{min-width:46px;flex:0 0 46px;padding:0;border-radius:50%;border:4px solid var(--sheet)}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.tiles{display:flex;gap:5px;justify-content:center}
+.tile{flex:0 1 44px;aspect-ratio:1;display:grid;place-items:center;font:800 26px var(--disp);border:1.5px solid var(--line);background:var(--sheet);border-radius:6px}
+.tile.G{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.tile.Y{background:var(--mid);border-color:var(--mid);color:var(--on)}
+.tile.X{background:var(--no);border-color:var(--no);color:var(--on)}
+.board{display:grid;grid-template-columns:repeat(7,1fr);background:var(--line);border-radius:10px;padding:4px}
+.board button{background:none;border:0;padding:3px;display:flex;flex-direction:column;gap:6px;min-height:0;border-radius:6px}
+.board i{width:100%;aspect-ratio:1;border-radius:50%;background:var(--paper)}
+.board i.p0{background:var(--red)}.board i.p1{background:var(--blue)}
+.board i.last{box-shadow:inset 0 0 0 3px var(--ink)}
+.card{min-height:220px;display:grid;place-items:center;text-align:center;padding:12px 4px;font:700 32px/1.12 var(--disp);text-wrap:balance}
+.err{color:var(--red);font-size:14px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
+.vs div{background:var(--sheet);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.vs div.same{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const T={
+en:{title:"Long distance",lede:"Seven mini games for two phones. Play your turn, send the code, wait for the reply.",name:"Your name",km:"Km between you (optional)",gotCode:"Got a code? Paste it here",open:"Open letter",badCode:"That code didn't open. Copy all of it, starting with LD1, and paste it again.",pick:"Pick a game",back:"← All games",seal:"Seal and get the code",sealed:"Your letter is sealed",copy:"Copy code",copied:"Copied. Paste it in your chat.",hold:"Press and hold the code to copy it.",sendIt:"Send this code. It gets pasted into this same page on the other phone.",note:"Secret note, unlocked at the end (optional)",noteFrom:"Note from {n}",them:"Your person",you:"You",next:"Next",right:"Right",wrong:"Not this time",score:"{a} of {b} right",sendBack:"Send your result back",playBack:"Now make one for them",reply:"Reply from {n}",kmc:"{x} of {k} km closed",pct:"{p}% closer",
+qMake:"Answer about yourself. They will guess.",qGuess:"What did {n} answer?",
+dMake:"Draw this, without writing letters",other:"Another word",own:"Or type your own word",undo:"Undo",clear:"Clear",needDraw:"Draw something first.",tooBig:"Too detailed for one message. Undo a few lines.",dGuess:"What did {n} draw?",replay:"Watch again",guess:"Your guess",check:"Check",left:"Tries left: {n}",gotIt:"You got it: {w}",itWas:"It was: {w}",dOk:"Found “{w}” on try {t}.",dNo:"“{w}” wasn't found.",
+wMake:"Choose a secret word of 3 to 8 letters, in English or Greek.",word:"Secret word",hint:"Hint (optional)",badWord:"Use one word of 3 to 8 letters, with no spaces or numbers.",wGuess:"Find the word from {n}: {l} letters",needLen:"Type exactly {l} letters.",legend:"Green is the right spot. Yellow is the wrong spot. Grey isn't in the word.",solved:"Solved: {t}/6",unsolved:"Not solved",
+tMake:"Write three things about you, then mark the lie.",stm:"Statement {i}",isLie:"This is the lie",needAll:"Fill in all three and mark the lie.",tGuess:"Which one is the lie from {n}?",caught:"You caught the lie",fooled:"Fooled. The lie is marked in red.",tOk:"Your lie was caught.",tNo:"Your lie worked.",
+bMake:"Pick one from each pair. Then see if you two match.",bGuess:"Pick for yourself. The answers from {n} stay hidden until the end.",match:"{a} of {b} the same",
+turn:"Your turn. You play {c}.",red:"red",blue:"blue",first:"Tap a column to make the first move.",youWon:"You won!",won:"{n} won",tie:"It's a draw",sendMove:"Move made. Send this code.",rematch:"Rematch",
+nextCard:"Next card",cardHint:"Read it aloud on your call and both answer.",
+g:{q:["How well do you know me?","8 questions about you"],d:["Draw and guess","They watch it appear"],w:["Secret word","6 tries to find it"],t:["Two truths, one lie","Spot the fib"],b:["Same brain","10 quick choices"],f:["Four in a row","One move per message"],c:["Call cards","Questions for your next call"]}},
+el:{title:"Από μακριά",lede:"Επτά μίνι παιχνίδια για δύο κινητά. Παίζεις τη σειρά σου, στέλνεις τον κωδικό και περιμένεις απάντηση.",name:"Το όνομά σου",km:"Χιλιόμετρα ανάμεσά σας (προαιρετικό)",gotCode:"Πήρες κωδικό; Κάνε επικόλληση εδώ",open:"Άνοιγμα γράμματος",badCode:"Ο κωδικός δεν άνοιξε. Αντίγραψε όλο το κείμενο, από το LD1 και μετά, και δοκίμασε ξανά.",pick:"Διάλεξε παιχνίδι",back:"← Όλα τα παιχνίδια",seal:"Σφράγισε και πάρε κωδικό",sealed:"Το γράμμα σφραγίστηκε",copy:"Αντιγραφή κωδικού",copied:"Αντιγράφηκε. Στείλε τον στη συνομιλία σας.",hold:"Κράτα πατημένο τον κωδικό για αντιγραφή.",sendIt:"Στείλε αυτόν τον κωδικό. Μπαίνει στην ίδια σελίδα, στο άλλο κινητό.",note:"Κρυφό μήνυμα που ξεκλειδώνει στο τέλος (προαιρετικό)",noteFrom:"Μήνυμα από: {n}",them:"Το ταίρι σου",you:"Εσύ",next:"Επόμενο",right:"Σωστά",wrong:"Όχι αυτή τη φορά",score:"{a} στα {b} σωστά",sendBack:"Στείλε το αποτέλεσμα",playBack:"Φτιάξε τώρα ένα για απάντηση",reply:"Απάντηση από: {n}",kmc:"{x} από {k} χλμ. πιο κοντά",pct:"{p}% πιο κοντά",
+qMake:"Απάντησε για σένα. Το ταίρι σου θα μαντέψει.",qGuess:"Ποια ήταν η απάντηση ({n});",
+dMake:"Ζωγράφισε αυτό, χωρίς γράμματα",other:"Άλλη λέξη",own:"Ή γράψε δική σου λέξη",undo:"Αναίρεση",clear:"Καθαρισμός",needDraw:"Ζωγράφισε πρώτα κάτι.",tooBig:"Πολλές λεπτομέρειες για ένα μήνυμα. Αναίρεσε μερικές γραμμές.",dGuess:"Τι δείχνει η ζωγραφιά ({n});",replay:"Δες το ξανά",guess:"Η μαντεψιά σου",check:"Έλεγχος",left:"Προσπάθειες που μένουν: {n}",gotIt:"Το βρήκες: {w}",itWas:"Ήταν: {w}",dOk:"Η λέξη «{w}» βρέθηκε στην προσπάθεια {t}.",dNo:"Η λέξη «{w}» δεν βρέθηκε.",
+wMake:"Διάλεξε κρυφή λέξη με 3 έως 8 γράμματα, ελληνικά ή αγγλικά.",word:"Κρυφή λέξη",hint:"Βοήθεια (προαιρετικό)",badWord:"Γράψε μία λέξη με 3 έως 8 γράμματα, χωρίς κενά ή αριθμούς.",wGuess:"Βρες τη λέξη ({n}): {l} γράμματα",needLen:"Γράψε ακριβώς {l} γράμματα.",legend:"Πράσινο: σωστή θέση. Κίτρινο: λάθος θέση. Γκρι: δεν υπάρχει στη λέξη.",solved:"Λύθηκε: {t}/6",unsolved:"Δεν λύθηκε",
+tMake:"Γράψε τρία πράγματα για σένα και σημείωσε το ψέμα.",stm:"Πρόταση {i}",isLie:"Αυτό είναι το ψέμα",needAll:"Συμπλήρωσε και τις τρεις και σημείωσε το ψέμα.",tGuess:"Ποιο είναι το ψέμα ({n});",caught:"Βρήκες το ψέμα",fooled:"Την πάτησες. Το ψέμα είναι με κόκκινο.",tOk:"Το ψέμα σου αποκαλύφθηκε.",tNo:"Το ψέμα σου πέρασε.",
+bMake:"Διάλεξε ένα από κάθε ζευγάρι. Μετά θα δείτε αν ταιριάζετε.",bGuess:"Διάλεξε για σένα. Οι απαντήσεις ({n}) μένουν κρυφές ως το τέλος.",match:"{a} στα {b} ίδια",
+turn:"Σειρά σου. Παίζεις με {c}.",red:"κόκκινο",blue:"μπλε",first:"Πάτησε μια στήλη για την πρώτη κίνηση.",youWon:"Νίκησες!",won:"Νίκη: {n}",tie:"Ισοπαλία",sendMove:"Έκανες την κίνησή σου. Στείλε αυτόν τον κωδικό.",rematch:"Ρεβάνς",
+nextCard:"Επόμενη κάρτα",cardHint:"Διαβάστε τη δυνατά στην κλήση και απαντήστε και οι δύο.",
+g:{q:["Πόσο με ξέρεις;","8 ερωτήσεις για σένα"],d:["Ζωγράφισε και μάντεψε","Σχηματίζεται μπροστά στα μάτια"],w:["Κρυφή λέξη","6 προσπάθειες"],t:["Δύο αλήθειες, ένα ψέμα","Βρες το ψέμα"],b:["Ίδιο μυαλό","10 γρήγορες επιλογές"],f:["Σκορ 4","Μία κίνηση ανά μήνυμα"],c:["Κάρτες για κλήση","Ερωτήσεις για την επόμενη κλήση"]}}};
+
+const QUIZ=[
+["My perfect date|Dinner out|Movie at home|Walk by the sea|Road trip","Το τέλειο ραντεβού μου|Φαγητό έξω|Ταινία στο σπίτι|Βόλτα δίπλα στη θάλασσα|Εκδρομή με αμάξι"],
+["When I'm tired I want|Sleep|A hug|Food|Quiet","Όταν νιώθω κούραση θέλω|Ύπνο|Αγκαλιά|Φαγητό|Ησυχία"],
+["First trip together|Paris|Japan|A Greek island|New York","Πρώτο ταξίδι μαζί|Παρίσι|Ιαπωνία|Ελληνικό νησί|Νέα Υόρκη"],
+["I show love with|Words|Time together|Small gifts|Touch","Δείχνω την αγάπη μου με|Λόγια|Χρόνο μαζί|Μικρά δώρα|Αγγίγματα"],
+["Food I never get bored of|Pizza|Souvlaki|Pasta|Sushi","Φαγητό που δεν βαριέμαι|Πίτσα|Σουβλάκι|Μακαρόνια|Σούσι"],
+["I'm at my best|Early morning|Midday|Evening|After midnight","Είμαι στα καλύτερά μου|Νωρίς το πρωί|Το μεσημέρι|Το βράδυ|Μετά τα μεσάνυχτα"],
+["Favourite season|Spring|Summer|Autumn|Winter","Αγαπημένη εποχή|Άνοιξη|Καλοκαίρι|Φθινόπωρο|Χειμώνας"],
+["When we argue I|Talk it out now|Need some time|Make a joke|Send a huge message","Όταν μαλώνουμε|Το συζητάω αμέσως|Χρειάζομαι χρόνο|Κάνω αστείο|Στέλνω τεράστιο μήνυμα"],
+["Best gift for me|A handwritten letter|Concert tickets|Something to wear|A surprise visit","Το καλύτερο δώρο για μένα|Χειρόγραφο γράμμα|Εισιτήρια συναυλίας|Κάτι να φορέσω|Επίσκεψη-έκπληξη"],
+["My phone is mostly for|Messages|Videos|Music|Games","Το κινητό μου είναι κυρίως για|Μηνύματα|Βίντεο|Μουσική|Παιχνίδια"],
+["My drink|Freddo espresso|Cappuccino|Chocolate|Tea","Το ρόφημά μου|Φρέντο εσπρέσο|Καπουτσίνο|Σοκολάτα|Τσάι"],
+["Movie night means|Comedy|Horror|Romance|Action","Βραδιά ταινίας σημαίνει|Κωμωδία|Τρόμου|Ρομαντική|Δράσης"],
+["What makes my day|A good morning text|A funny video|A great song|Good food","Τι μου φτιάχνει τη μέρα|Μήνυμα καλημέρας|Αστείο βίντεο|Ωραίο τραγούδι|Καλό φαγητό"],
+["Dream pet|Dog|Cat|Something tiny|None","Κατοικίδιο που θέλω|Σκύλος|Γάτα|Κάτι μικρούλι|Κανένα"],
+["Ideal weekend|Out with friends|Staying in|In nature|Exploring a city","Ιδανικό Σαββατοκύριακο|Έξω με φίλους|Μέσα στο σπίτι|Στη φύση|Βόλτες στην πόλη"],
+["What scares me most|Spiders|Heights|The dark|Public speaking","Τι με τρομάζει πιο πολύ|Αράχνες|Τα ύψη|Το σκοτάδι|Ομιλία μπροστά σε κόσμο"]];
+const PAIRS=["Sea|Mountain|Θάλασσα|Βουνό","Call|Text|Κλήση|Μήνυμα","Sweet|Salty|Γλυκό|Αλμυρό","Summer|Winter|Καλοκαίρι|Χειμώνας","Night in|Night out|Μέσα|Έξω","Dog|Cat|Σκύλος|Γάτα","Plan it|Wing it|Με πρόγραμμα|Όπου βγει","Coffee|Chocolate|Καφές|Σοκολάτα","Early night|Up late|Νωρίς για ύπνο|Ξενύχτι","Movie|Series|Ταινία|Σειρά","City|Village|Πόλη|Χωριό","Cook|Order in|Μαγείρεμα|Παραγγελία","Hugs|Kisses|Αγκαλιές|Φιλιά","Big party|Just us|Μεγάλο πάρτι|Μόνο εμείς","Plane|Car|Αεροπλάνο|Αυτοκίνητο","Rain|Sun|Βροχή|Ήλιος","Surprise|Know ahead|Έκπληξη|Να το ξέρω","Sing|Dance|Τραγούδι|Χορός"].map(s=>s.split("|"));
+const DRAW=["heart|καρδιά","house|σπίτι","airplane|αεροπλάνο","cat|γάτα","dog|σκύλος","sun|ήλιος","pizza|πίτσα","coffee|καφές","tree|δέντρο","fish|ψάρι","car|αυτοκίνητο","flower|λουλούδι","moon|φεγγάρι","boat|βάρκα","phone|τηλέφωνο","cake|τούρτα","umbrella|ομπρέλα","guitar|κιθάρα","ice cream|παγωτό","ring|δαχτυλίδι","bicycle|ποδήλατο","island|νησί","bed|κρεβάτι","key|κλειδί","star|αστέρι","rainbow|ουράνιο τόξο","balloon|μπαλόνι","glasses|γυαλιά"].map(s=>s.split("|"));
+const CARDS=["What did you notice first about me?|Τι πρόσεξες πρώτο σε μένα;","Describe us in three words.|Περίγραψέ μας με τρεις λέξεις.","Where should we be the next time we meet?|Πού να είμαστε την επόμενη φορά που θα βρεθούμε;","What song makes you think of me?|Ποιο τραγούδι με θυμίζει;","What was the best part of your day?|Ποια ήταν η καλύτερη στιγμή της μέρας σου;","Show me something near you that you love.|Δείξε μου κάτι δίπλα σου που αγαπάς.","What will we eat first when we meet?|Τι θα φάμε πρώτα όταν βρεθούμε;","What do you miss most after we hang up?|Τι σου λείπει πιο πολύ όταν κλείνουμε;","Tell me a childhood memory you rarely share.|Πες μου μια παιδική ανάμνηση που σπάνια λες.","If I showed up right now, what would we do?|Αν εμφανιζόμουν τώρα, τι θα κάναμε;","What small thing can I do from far away?|Ποιο μικρό πράγμα μπορώ να κάνω από μακριά;","Plan our perfect Sunday.|Σχεδίασε την τέλεια Κυριακή μας.","What makes you feel close to me?|Τι σε κάνει να με νιώθεις κοντά;","Do your best impression of me.|Κάνε την καλύτερη μίμησή μου.","Tell me a dream I haven't heard yet.|Πες μου ένα όνειρο που δεν έχω ακούσει.","What should we watch at the same time this week?|Τι θα δούμε ταυτόχρονα αυτή την εβδομάδα;","Show me your view right now.|Δείξε μου τι βλέπεις αυτή τη στιγμή.","What do you want us to have done a year from now?|Τι θέλεις να έχουμε κάνει σε έναν χρόνο;"].map(s=>s.split("|"));
+const INKS=["#14233d","#c42f3a","#1d5bb8","#1d7a4f","#e0a100"];
+const ICON={q:'<path d="M20 34s-13-8-13-17a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17Z"/><path d="M17 17a3 3 0 1 1 4 3v2M21 26v.1"/>',d:'<path d="M7 33l3-9L27 7l6 6-17 17-9 3ZM23 11l6 6"/>',w:'<path d="M4 14h9v12H4zM16 14h9v12h-9zM28 14h9v12h-9z"/>',t:'<path d="M7 12l4 4 6-8M7 25l4 4 6-8M25 23l9 9M34 23l-9 9M23 12h11"/>',b:'<circle cx="15" cy="20" r="10"/><circle cx="25" cy="20" r="10"/>',f:'<circle cx="12" cy="12" r="5"/><circle cx="28" cy="12" r="5"/><circle cx="12" cy="28" r="5"/><circle cx="28" cy="28" r="5"/>',c:'<path d="M5 9h22v17H14l-7 6v-6H5zM31 15h4v15h-3v5l-6-5h-7"/>'};
+
+let S={lang:(navigator.language||"").startsWith("el")?"el":"en",me:"",km:"",screen:"home",d:{}};
+let anim=0;
+const app=document.getElementById("app");
+const li=()=>S.lang==="el"?1:0;
+const t=(k,v={})=>String(T[S.lang][k]).replace(/\{(\w)\}/g,(_,x)=>v[x]??"");
+const save=()=>{try{localStorage.setItem("ld-games",JSON.stringify(S))}catch(e){}};
+function h(tag,a,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(k.startsWith("on"))e[k]=v;else if(k==="class")e.className=v;else if(k==="value")e.value=v;else e.setAttribute(k,v===true?"":v)}e.append(...kids.flat(9).filter(x=>x!=null&&x!==false));return e}
+const btn=(label,onclick,cls)=>h("button",{type:"button",class:cls,onclick},label);
+const add=(...n)=>app.append(...n.flat().filter(Boolean));
+const go=(screen,d={})=>{S.screen=screen;S.d=d;render();window.scrollTo(0,0)};
+const field=(id,label,obj,key,more={})=>h("label",{for:id},label,h(more.area?"textarea":"input",{id,value:obj[key]||"",maxlength:more.max||120,autocomplete:"off",rows:more.area?2:null,oninput:e=>{obj[key]=e.target.value;save()}}));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+const who=n=>n||t("them");
+const norm=s=>String(s).normalize("NFD").replace(/\p{M}|\s/gu,"").toUpperCase();
+
+/* codes */
+function encode(g,s,d){const bytes=new TextEncoder().encode(JSON.stringify({g,s,f:S.me.trim(),k:S.km,d}));let b="";bytes.forEach(x=>b+=String.fromCharCode(x));return"LD1."+btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function decodeOne(x){const b=atob(x.replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}
+function decode(text){for(const s of[text,text.replace(/\s/g,"")]){const m=s.match(/LD1\.([A-Za-z0-9_-]+)/);if(!m)continue;try{return decodeOne(m[1])}catch(e){}}throw new Error("bad")}
+const int=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+const list=(a,len,n)=>Array.isArray(a)&&a.length===len&&a.every(x=>int(x,n));
+function receive(text){
+  const o=decode(text),d=o.d,f=String(o.f||"").slice(0,30),p=o.s==="p";
+  const need=c=>{if(!c)throw new Error("bad")};
+  need(d&&typeof d==="object"&&(p||o.s==="r"));
+  if(!S.km&&/^\d{1,5}$/.test(o.k))S.km=o.k;
+  if(o.g==="f"){need(typeof d.m==="string"&&/^[0-6]{1,42}$/.test(d.m)&&Array.isArray(d.n));const b=boardOf(d.m);need(b);return go("four",{m:d.m,n:[String(d.n[0]||"").slice(0,30),String(d.n[1]||"").slice(0,30)],mine:d.m.length%2,sent:false})}
+  if(!p){need(["q","d","w","t","b"].includes(o.g));
+    if(o.g==="q")need(int(d.score,9)&&d.total===8);
+    if(o.g==="w")need(Array.isArray(d.rows)&&d.rows.length<=6&&d.rows.every(r=>/^[GYX]{3,8}$/.test(r)));
+    if(o.g==="b")need(list(d.q,10,PAIRS.length)&&list(d.a,10,2)&&list(d.b,10,2));
+    return go("report",{g:o.g,f,r:d})}
+  if(o.g==="q"){need(list(d.q,8,QUIZ.length)&&list(d.a,8,4));return go("qGuess",{f,q:d.q,a:d.a,note:String(d.note||""),i:0,picks:[]})}
+  if(o.g==="d"){need(Array.isArray(d.st)&&d.st.every(x=>typeof x==="string")&&(int(d.p,DRAW.length)||(typeof d.w==="string"&&d.w)));return go("dGuess",{f,p:d.p,w:d.w,st:d.st.map(unpack),tries:[],guess:""})}
+  if(o.g==="w"){need(typeof d.w==="string"&&/^\p{L}{3,8}$/u.test(d.w));return go("wGuess",{f,w:d.w,h:String(d.h||""),g:[],guess:""})}
+  if(o.g==="t"){need(Array.isArray(d.s)&&d.s.length===3&&int(d.l,3));return go("tGuess",{f,s:d.s.map(String),l:d.l,pick:null})}
+  if(o.g==="b"){need(list(d.q,10,PAIRS.length)&&list(d.a,10,2));return go("bGuess",{f,q:d.q,a:d.a,note:String(d.note||""),mine:[]})}
+  need(false);
+}
+
+/* shared pieces */
+function route(frac,names){
+  const p=Math.max(0,Math.min(1,frac)),a=26+p*128,b=334-p*128,NS="http://www.w3.org/2000/svg";
+  const el=(tag,at,text)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(text)e.textContent=text;return e};
+  const s=el("svg",{viewBox:"0 0 360 92",class:"route",role:"img","aria-label":t("pct",{p:Math.round(p*100)})});
+  s.append(el("path",{d:"M26 56 Q180 -6 334 56",fill:"none",stroke:"var(--mut)","stroke-width":2,"stroke-dasharray":"2 8","stroke-linecap":"round"}));
+  const y=x=>{const u=(x-26)/308;return 56-124*u*(1-u)};
+  [[a,"var(--red)"],[b,"var(--blue)"]].forEach(([x,c])=>s.append(el("path",{d:"M0 8s-11-7-11-14a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 7-11 14-11 14Z",fill:c,transform:`translate(${x} ${y(x)})`})));
+  s.append(el("text",{x:8,y:84},names[0]),el("text",{x:352,y:84,"text-anchor":"end"},names[1]));
+  return s;
+}
+function meter(a,b,other){
+  const f=a/b,k=Number(S.km);
+  return h("div",{},route(f,[S.me||t("you"),who(other)]),h("p",{class:"mut",style:"text-align:center"},k>0?t("kmc",{x:Math.round(k*f),k}):t("pct",{p:Math.round(f*100)})));
+}
+function envelope(code,msg){
+  const ta=h("textarea",{id:"out",readonly:true,"aria-label":t("copy")});ta.value=code;
+  const st=h("p",{class:"mut","aria-live":"polite"});
+  const copy=async()=>{try{await navigator.clipboard.writeText(code);st.textContent=t("copied")}catch(e){ta.focus();ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}st.textContent=t(ok?"copied":"hold")}};
+  return h("div",{class:"letter"},h("p",{},msg||t("sendIt")),ta,btn(t("copy"),copy,"go"),st);
+}
+const noteBox=(f,note)=>note?h("div",{class:"letter"},h("p",{class:"mut"},t("noteFrom",{n:who(f)})),h("p",{},note)):null;
+const after=(g,result,f)=>{const d=S.d;
+  if(d.out)add(envelope(d.out));else add(btn(t("sendBack"),()=>{d.out=encode(g,"r",result);render()},"go"));
+  add(btn(t("playBack"),()=>start(g)));
+};
+const sealBtn=(make,err)=>{const d=S.d;const e=h("p",{class:"err","aria-live":"polite"});return[e,btn(t("seal"),()=>{const r=make();if(typeof r==="string"){e.textContent=r;return}go("send",{out:encode(r[0],"p",r[1])})},"go")]};
+const head=(g,sub)=>add(h("h2",{},T[S.lang].g[g][0]),sub?h("p",{},sub):null);
+
+function start(g){
+  if(g==="q")go("qMake",{q:shuffle(range(QUIZ.length)).slice(0,8),a:[],note:""});
+  if(g==="d")go("dMake",{p:Math.random()*DRAW.length|0,w:"",st:[],c:0});
+  if(g==="w")go("wMake",{w:"",h:""});
+  if(g==="t")go("tMake",{s0:"",s1:"",s2:"",l:null});
+  if(g==="b")go("bMake",{q:shuffle(range(PAIRS.length)).slice(0,10),a:[],note:""});
+  if(g==="f")go("four",{m:"",n:[S.me.trim(),""],mine:0,sent:false});
+  if(g==="c")go("cards",{order:shuffle(range(CARDS.length)),i:0});
+}
+
+/* canvas helpers */
+function simplify(p,eps){
+  const n=p.length/2;if(n<3||!eps)return p;
+  const keep=new Set([0,n-1]),todo=[[0,n-1]];
+  while(todo.length){const[a,b]=todo.pop(),ax=p[2*a],ay=p[2*a+1],dx=p[2*b]-ax,dy=p[2*b+1]-ay,L=dx*dx+dy*dy;let m=0,k=0;
+    for(let i=a+1;i<b;i++){const x=p[2*i]-ax,y=p[2*i+1]-ay,u=L?Math.max(0,Math.min(1,(x*dx+y*dy)/L)):0,far=Math.hypot(x-u*dx,y-u*dy);if(far>m){m=far;k=i}}
+    if(m>eps){keep.add(k);todo.push([a,k],[k,b])}}
+  return p.filter((_,i)=>keep.has(i>>1));
+}
+/* one Instagram message holds about 1000 characters */
+function fitDrawing(d){
+  for(let eps=0;eps<=12;eps+=.75){
+    const data={p:d.w.trim()?null:d.p,w:d.w.trim(),st:d.st.map(x=>pack({c:x.c,p:simplify(x.p,eps)}))};
+    if(encode("d","p",data).length<=1000)return["d",data];
+  }
+  return t("tooBig");
+}
+const pack=s=>s.c+btoa(String.fromCharCode(...s.p));
+const unpack=x=>{const p=atob(x.slice(1));return{c:int(+x[0],INKS.length)?+x[0]:0,p:Array.from(p,c=>c.charCodeAt(0))}};
+function paint(ctx,s,n=s.p.length){
+  ctx.strokeStyle=ctx.fillStyle=INKS[s.c];ctx.lineWidth=7;ctx.lineCap=ctx.lineJoin="round";
+  if(n<2)return;
+  if(n<4){ctx.beginPath();ctx.arc(s.p[0]*2,s.p[1]*2,4,0,7);ctx.fill();return}
+  ctx.beginPath();ctx.moveTo(s.p[0]*2,s.p[1]*2);for(let i=2;i+1<n;i+=2)ctx.lineTo(s.p[i]*2,s.p[i+1]*2);ctx.stroke();
+}
+function replay(cv,st){
+  const ctx=cv.getContext("2d"),id=++anim;let s=0,n=2;ctx.clearRect(0,0,512,512);
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){st.forEach(x=>paint(ctx,x));return}
+  (function step(){if(id!==anim||s>=st.length)return;paint(ctx,st[s],n);if(n>=st[s].p.length){s++;n=2}else n+=2;setTimeout(step,35)})();
+}
+
+/* four in a row */
+function boardOf(m){
+  const cols=range(7).map(()=>[]);let win=-1;
+  for(let i=0;i<m.length;i++){
+    const c=+m[i],r=cols[c].length,p=i%2;if(r>5||win>=0)return null;cols[c].push(p);
+    for(const[dx,dy]of[[1,0],[0,1],[1,1],[1,-1]]){let n=1;for(const k of[1,-1])for(let j=1;cols[c+dx*j*k]?.[r+dy*j*k]===p;j++)n++;if(n>=4)win=p}
+  }
+  return{cols,win,full:m.length===42};
+}
+
+const V={
+home(){
+  add(h("h1",{},t("title")),h("p",{},t("lede")),route(.12,[S.me||t("you"),t("them")]));
+  add(h("div",{class:"row"},field("me",t("name"),S,"me",{max:20}),field("km",t("km"),S,"km",{max:5})));
+  const err=h("p",{class:"err","aria-live":"polite"});
+  const inbox=h("textarea",{id:"inbox",rows:2,placeholder:"LD1.…"});
+  add(h("div",{class:"letter"},h("label",{for:"inbox"},t("gotCode")),inbox,btn(t("open"),()=>{try{receive(inbox.value)}catch(e){err.textContent=t("badCode")}},"go"),err));
+  add(h("h2",{},t("pick")));
+  add(h("div",{class:"stamps"},Object.keys(ICON).map((g,i)=>{
+    const b=h("button",{type:"button",class:"stamp",style:`--c:var(${[0,3,4].includes(i)?"--red":"--blue"})`,onclick:()=>start(g)});
+    const sp=h("span");sp.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[g]}</svg>`;
+    sp.append(h("b",{},T[S.lang].g[g][0]),h("small",{},T[S.lang].g[g][1]));b.append(sp);return b})));
+},
+send(){add(h("h2",{},t("sealed")),envelope(S.d.out))},
+qMake(){
+  const d=S.d;head("q",t("qMake"));
+  d.q.forEach((q,i)=>{const[title,...opts]=QUIZ[q][li()].split("|");
+    add(h("div",{class:"col"},h("h2",{style:"font-size:24px"},title),opts.map((o,j)=>{const b=btn(o,()=>{d.a[i]=j;[...b.parentNode.querySelectorAll(".opt")].forEach(x=>x.classList.toggle("on",x===b));save()},"opt"+(d.a[i]===j?" on":""));return b})))});
+  add(field("note",t("note"),d,"note",{area:true,max:150}),sealBtn(()=>range(8).some(i=>d.a[i]==null)?`${range(8).filter(i=>d.a[i]!=null).length}/8`:["q",{q:d.q,a:d.a,note:d.note.trim()}]));
+},
+qGuess(){
+  const d=S.d;head("q");
+  const score=d.picks.filter((p,i)=>p===d.a[i]).length;
+  if(d.i>=8){add(h("h2",{},t("score",{a:score,b:8})),meter(score,8,d.f),noteBox(d.f,d.note));return after("q",{score,total:8},d.f)}
+  const[title,...opts]=QUIZ[d.q[d.i]][li()].split("|"),pick=d.picks[d.i];
+  add(h("p",{class:"mut"},`${d.i+1}/8 · ${t("qGuess",{n:who(d.f)})}`),h("h2",{},title));
+  add(h("div",{class:"col"},opts.map((o,j)=>btn(o,()=>{if(d.picks[d.i]==null){d.picks[d.i]=j;render()}},"opt"+(pick==null?"":j===d.a[d.i]?" good":j===pick?" bad":"")))));
+  if(pick!=null)add(h("p",{"aria-live":"polite"},t(pick===d.a[d.i]?"right":"wrong")),btn(t("next"),()=>{d.i++;render()},"go"));
+},
+dMake(){
+  const d=S.d;head("d",t("dMake"));
+  add(h("div",{class:"row",style:"align-items:center"},h("h2",{},d.w.trim()||DRAW[d.p][li()]),btn(t("other"),()=>{d.p=(d.p+1+(Math.random()*(DRAW.length-1)|0))%DRAW.length;d.w="";render()})));
+  const cv=h("canvas",{class:"pad",width:512,height:512}),ctx=cv.getContext("2d");
+  const redraw=()=>{ctx.clearRect(0,0,512,512);d.st.forEach(s=>paint(ctx,s))};redraw();
+  let cur=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(v=>Math.max(0,Math.min(255,Math.round(v*256))))};
+  const total=()=>d.st.reduce((n,s)=>n+s.p.length,0);
+  cv.onpointerdown=e=>{if(total()>3000)return;cv.setPointerCapture(e.pointerId);cur={c:d.c,p:pt(e)};d.st.push(cur);paint(ctx,cur)};
+  cv.onpointermove=e=>{if(!cur||total()>3000)return;const[x,y]=pt(e),n=cur.p.length;if(Math.hypot(x-cur.p[n-2],y-cur.p[n-1])<3)return;cur.p.push(x,y);paint(ctx,{c:cur.c,p:cur.p.slice(-4)})};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null;save()};
+  add(cv,h("div",{class:"row"},INKS.map((c,i)=>h("button",{type:"button",class:"sw"+(d.c===i?" on":""),style:`background:${c}`,"aria-label":"color "+(i+1),onclick:()=>{d.c=i;render()}}))));
+  add(h("div",{class:"row"},btn(t("undo"),()=>{d.st.pop();redraw();save()}),btn(t("clear"),()=>{d.st=[];redraw();save()})));
+  add(field("own",t("own"),d,"w",{max:24}),sealBtn(()=>!d.st.length?t("needDraw"):fitDrawing(d)));
+},
+dGuess(){
+  const d=S.d;head("d",t("dGuess",{n:who(d.f)}));
+  const word=d.p!=null?DRAW[d.p][li()]:d.w,accept=(d.p!=null?DRAW[d.p]:[d.w]).map(norm);
+  const ok=d.tries.some(g=>accept.includes(norm(g))),done=ok||d.tries.length>=3;
+  const cv=h("canvas",{width:512,height:512});add(cv);
+  if(done)d.st.forEach(s=>paint(cv.getContext("2d"),s));else replay(cv,d.st);
+  add(btn(t("replay"),()=>replay(cv,d.st)));
+  if(d.tries.length)add(h("p",{class:"mut"},d.tries.join(" · ")));
+  if(done){add(h("h2",{},t(ok?"gotIt":"itWas",{w:word})),meter(ok?4-d.tries.length:0,3,d.f));return after("d",{ok,tries:d.tries.length,word},d.f)}
+  const f=field("guess",t("guess"),d,"guess",{max:30});
+  const check=()=>{if(!d.guess.trim())return;d.tries.push(d.guess.trim());d.guess="";render()};
+  f.querySelector("input").onkeydown=e=>{if(e.key==="Enter")check()};
+  add(h("p",{class:"mut"},[...word].map(c=>c===" "?"  ":"_").join(" ")+"  ·  "+t("left",{n:3-d.tries.length})),f,btn(t("check"),check,"go"));
+},
+wMake(){
+  const d=S.d;head("w",t("wMake"));
+  add(field("w",t("word"),d,"w",{max:12}),field("h",t("hint"),d,"h",{max:60}),sealBtn(()=>{const w=norm(d.w.trim());return/^\p{L}{3,8}$/u.test(w)&&!/\s/.test(d.w.trim())?["w",{w,h:d.h.trim()}]:t("badWord")}));
+},
+wGuess(){
+  const d=S.d,n=[...d.w].length,w=[...norm(d.w)];head("w",t("wGuess",{n:who(d.f),l:n}));
+  if(d.h)add(h("p",{class:"mut"},d.h));
+  const mark=g=>{const left={},r=g.map((c,i)=>c===w[i]?"G":(left[w[i]]=(left[w[i]]||0)+1,"X"));g.forEach((c,i)=>{if(r[i]!=="G"&&left[c]>0){r[i]="Y";left[c]--}});return r};
+  const rows=d.g.map(g=>mark([...g]));
+  add(h("div",{class:"col"},range(6).map(i=>h("div",{class:"tiles"},range(n).map(j=>h("div",{class:"tile "+(rows[i]?.[j]||"")},d.g[i]?[...d.g[i]][j]:""))))));
+  const ok=d.g.includes(w.join("")),done=ok||d.g.length>=6;
+  if(done){add(h("h2",{},ok?t("solved",{t:d.g.length}):t("itWas",{w:w.join("")})),meter(ok?7-d.g.length:0,6,d.f));return after("w",{ok,rows:rows.map(r=>r.join(""))},d.f)}
+  const err=h("p",{class:"err","aria-live":"polite"}),f=field("guess",t("guess"),d,"guess",{max:12});
+  const check=()=>{const g=norm(d.guess);if([...g].length!==n||!/^\p{L}+$/u.test(g)){err.textContent=t("needLen",{l:n});return}d.g.push(g);d.guess="";render();document.getElementById("guess")?.focus()};
+  f.querySelector("input").onkeydown=e=>{if(e.key==="Enter")check()};
+  add(f,err,btn(t("check"),check,"go"),h("p",{class:"mut"},t("legend")));
+},
+tMake(){
+  const d=S.d;head("t",t("tMake"));
+  range(3).forEach(i=>{add(h("div",{class:"col"},field("s"+i,t("stm",{i:i+1}),d,"s"+i,{area:true,max:90}),btn(t("isLie"),()=>{d.l=i;render()},"opt"+(d.l===i?" bad":""))))});
+  add(sealBtn(()=>{const s=[d.s0,d.s1,d.s2].map(x=>x.trim());if(s.some(x=>!x)||d.l==null)return t("needAll");const o=shuffle([0,1,2]);return["t",{s:o.map(i=>s[i]),l:o.indexOf(d.l)}]}));
+},
+tGuess(){
+  const d=S.d;head("t",t("tGuess",{n:who(d.f)}));
+  add(h("div",{class:"col"},d.s.map((x,i)=>btn(x,()=>{if(d.pick==null){d.pick=i;render()}},"opt"+(d.pick==null?"":i===d.l?" bad":" good")))));
+  if(d.pick==null)return;
+  const ok=d.pick===d.l;add(h("h2",{},t(ok?"caught":"fooled")),meter(ok?1:0,1,d.f));after("t",{ok},d.f);
+},
+bMake(){
+  const d=S.d;head("b",t("bMake"));
+  d.q.forEach((q,i)=>{const p=PAIRS[q],o=li()*2;const bs=[0,1].map(j=>btn(p[o+j],()=>{d.a[i]=j;bs.forEach((b,k)=>b.classList.toggle("on",k===j));save()},"opt"+(d.a[i]===j?" on":"")));add(h("div",{class:"row"},bs))});
+  add(field("note",t("note"),d,"note",{area:true,max:150}),sealBtn(()=>range(10).some(i=>d.a[i]==null)?`${range(10).filter(i=>d.a[i]!=null).length}/10`:["b",{q:d.q,a:d.a,note:d.note.trim()}]));
+},
+bGuess(){
+  const d=S.d;head("b");
+  const i=d.mine.length,o=li()*2;
+  if(i<10){add(h("p",{class:"mut"},`${i+1}/10 · ${t("bGuess",{n:who(d.f)})}`),h("div",{class:"col"},[0,1].map(j=>h("button",{type:"button",style:"min-height:90px;font:800 34px var(--disp)",onclick:()=>{d.mine.push(j);render()}},PAIRS[d.q[i]][o+j]))));return}
+  compare(d.q,d.mine,d.a,d.f);add(noteBox(d.f,d.note));after("b",{q:d.q,a:d.a,b:d.mine},d.f);
+},
+four(){
+  const d=S.d,b=boardOf(d.m),turn=d.m.length%2,over=b.win>=0||b.full,can=!over&&!d.sent&&turn===d.mine;
+  const col=c=>t(c?"blue":"red"),last=+d.m.slice(-1),lr=d.m?b.cols[last].length-1:-1;
+  head("f",over?(b.full&&b.win<0?t("tie"):b.win===d.mine?t("youWon"):t("won",{n:who(d.n[b.win])})):d.sent?t("sendMove"):d.m?t("turn",{c:col(turn)}):t("first"));
+  add(h("div",{class:"board"},range(7).map(c=>h("button",{type:"button","aria-label":"column "+(c+1),disabled:!can||b.cols[c].length>5,onclick:()=>{d.m+=c;d.n[d.mine]=S.me.trim()||d.n[d.mine];d.sent=true;render()}},range(6).map(i=>{const r=5-i,p=b.cols[c][r];return h("i",{class:p==null?"":"p"+p+(c===last&&r===lr?" last":"")})})))));
+  if(d.sent)add(envelope(encode("f","p",{m:d.m,n:d.n})));
+  if(over)add(btn(t("rematch"),()=>start("f"),"go"));
+},
+cards(){
+  const d=S.d;head("c",t("cardHint"));
+  add(h("div",{class:"letter"},h("div",{class:"card","aria-live":"polite"},CARDS[d.order[d.i%d.order.length]][li()])),btn(t("nextCard"),()=>{d.i++;render()},"go"));
+},
+report(){
+  const{g,f,r}=S.d;head(g,t("reply",{n:who(f)}));
+  if(g==="q")add(h("h2",{},t("score",{a:r.score,b:8})),meter(r.score,8,f));
+  if(g==="d")add(h("h2",{},t(r.ok?"dOk":"dNo",{w:String(r.word),t:Number(r.tries)})));
+  if(g==="w")add(h("h2",{},r.ok?t("solved",{t:r.rows.length}):t("unsolved")),h("div",{class:"col"},r.rows.map(x=>h("div",{class:"tiles"},[...x].map(c=>h("div",{class:"tile "+c}))))));
+  if(g==="t")add(h("h2",{},t(r.ok?"tOk":"tNo")));
+  if(g==="b")compare(r.q,r.a,r.b,f);
+  add(btn(t("playBack"),()=>start(g),"go"));
+}};
+function compare(q,mine,theirs,f){
+  const n=range(10).filter(i=>mine[i]===theirs[i]).length,o=li()*2;
+  add(h("h2",{},t("match",{a:n,b:10})),meter(n,10,f),h("div",{class:"vs"},h("p",{class:"mut"},t("you")),h("p",{class:"mut"},who(f)),q.map((x,i)=>[mine[i],theirs[i]].map(v=>h("div",{class:mine[i]===theirs[i]?"same":""},PAIRS[x][o+v])))).valueOf());
+}
+
+function render(){
+  anim++;document.documentElement.lang=S.lang;app.replaceChildren();
+  add(h("div",{class:"bar"},S.screen==="home"?h("span"):btn(t("back"),()=>go("home")),btn(S.lang==="en"?"Ελληνικά":"English",()=>{S.lang=S.lang==="en"?"el":"en";render()})));
+  V[S.screen]();save();
+}
+function boot(data){
+  let saved=data&&data.screen?data:null;
+  if(!saved)try{saved=JSON.parse(localStorage.getItem("ld-games"))}catch(e){}
+  if(saved&&V[saved.screen])S=saved;
+  try{render()}catch(e){S.screen="home";S.d={};render()}
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
